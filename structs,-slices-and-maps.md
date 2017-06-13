@@ -121,6 +121,8 @@ func main() {
 }
 ```
 
+## Function
+
 ### Function closures
 
 クロージャはこのようになる。
