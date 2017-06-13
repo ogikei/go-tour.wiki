@@ -94,3 +94,74 @@ func main() {
 // *の場合25
 // *がない場合5
 ```
+
+### Pointers and functions
+
+&ではポインタを渡しているので、*が必要となる。
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+type Vertex struct {
+	X, Y float64
+}
+
+func Abs(v Vertex) float64 {
+	return math.Sqrt(v.X*v.X + v.Y*v.Y)
+}
+
+func Scale(v *Vertex, f float64) {
+	v.X = v.X * f
+	v.Y = v.Y * f
+}
+
+func main() {
+	v := Vertex{3, 4}
+	Scale(&v, 10)
+	fmt.Println(Abs(v))
+}
+```
+
+### Methods and pointer indirection
+
+普通に引数として渡す場合はポインタの定義同士で合わせる必要があるが、
+メソッドがポインタレシーバの場合は暗黙的に変換される。
+
+```go
+package main
+
+import "fmt"
+
+type Vertex struct {
+	X, Y float64
+}
+
+func (v *Vertex) Scale(f float64) {
+	v.X = v.X * f
+	v.Y = v.Y * f
+}
+
+func ScaleFunc(v *Vertex, f float64) {
+	v.X = v.X * f
+	v.Y = v.Y * f
+}
+
+func main() {
+	v := Vertex{3, 4}
+        // vはポインタではないが、(&v).Scale(2)と暗黙的に変換される
+	v.Scale(2)
+	ScaleFunc(&v, 10)
+
+        // ポインタをpに格納しているが、
+	p := &Vertex{4, 3}
+	p.Scale(3)
+	ScaleFunc(p, 8)
+
+	fmt.Println(v, p)
+}
+```
