@@ -1,6 +1,6 @@
-
-
 ## Map
+
+### Maps
 
 mapの基本的な定義方法。
 マップのゼロ値はnilとなり、make関数で初期化する必要がある。
@@ -21,6 +21,8 @@ func main() {
 }
 ```
 
+### Map literals
+
 mapリテラルの定義方法。
 
 ```go
@@ -34,6 +36,8 @@ var m = map[string]Vertex{
 }
 ```
 
+### Map literals continued
+
 mapに指定するvalueの部分は型名を省略可能。
 
 ```go
@@ -42,6 +46,8 @@ var m = map[string]Vertex{
 	"Google":    {37.42202, -122.08408},
 }
 ```
+
+### Mutating Maps
 
 deleteで要素を削除することができる。
 
@@ -64,7 +70,7 @@ func main() {
 }
 ```
 
-[Exercise] WordCount
+### [Exercise] WordCount
 
 ```go
 package main
@@ -88,7 +94,7 @@ func main() {
 }
 ```
 
-## Function values
+### Function values
 
 関数を変数に格納することが可能。
 
@@ -114,6 +120,8 @@ func main() {
 	fmt.Println(compute(math.Pow))
 }
 ```
+
+### Function closures
 
 クロージャはこのようになる。
 adder関数はsum変数にバインドされている。
@@ -142,7 +150,7 @@ func main() {
 }
 ```
 
-[Exercise] Fibonacci number
+### [Exercise] Fibonacci number
 
 ```go
 package main
