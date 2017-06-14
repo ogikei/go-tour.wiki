@@ -712,7 +712,10 @@ b[:n] = ""
 
 ### Exercise: Readers
 
-[reader.Validate](https://github.com/golang/tour/blob/master/reader/validate.go)</br>
+この2つを参照。
+
+[reader.Validate](https://github.com/golang/tour/blob/master/reader/validate.go)
+
 [io.Reader](https://github.com/golang/go/blob/master/src/io/io.go)
 
 ```go
