@@ -165,3 +165,211 @@ func main() {
 	fmt.Println(v, p)
 }
 ```
+
+## Interfaces
+
+### Interfaces
+
+interface型は、メソッドのシグニチャの集まりで定義する。
+そのメソッドの集まりを実装した値を、interface型の変数へ持たせることができる。
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+type Abser interface {
+	Abs() float64
+}
+
+func main() {
+	var a Abser
+	f := MyFloat(-math.Sqrt2)
+	v := Vertex{3, 4}
+
+	a = f  // a MyFloat implements Abser
+	a = &v // a *Vertex implements Abser
+
+	// In the following line, v is a Vertex (not *Vertex)
+	// and does NOT implement Abser.
+	a = v
+
+	fmt.Println(a.Abs())
+}
+
+type MyFloat float64
+
+func (f MyFloat) Abs() float64 {
+	if f < 0 {
+		return float64(-f)
+	}
+	return float64(f)
+}
+
+type Vertex struct {
+	X, Y float64
+}
+
+func (v *Vertex) Abs() float64 {
+	return math.Sqrt(v.X*v.X + v.Y*v.Y)
+}
+```
+
+### Interfaces are implemented implicitly
+
+型にメソッドを実装していくことによって、インタフェースを実装する（満たす）。
+Goではインタフェースを実装することを明示的に宣言する必要はない（Javaなどのように"implements"キーワードは必要がない）。
+
+ここでは、インターフェースはM()を定義しているので、M()にメソッド(t T)を宣言することで、暗黙的にインターフェースを実装している。
+
+```go
+package main
+
+import "fmt"
+
+type I interface {
+	M()
+}
+
+type T struct {
+	S string
+}
+
+// This method means type T implements the interface I,
+// but we don't need to explicitly declare that it does so.
+func (t T) M() {
+	fmt.Println(t.S)
+}
+
+func main() {
+	var i I = T{"hello"}
+	i.M()
+}
+```
+
+### Interface values
+
+インターフェースの値は、値と具体的な型のタプルのように考えることができる。
+
+`(value, type)`
+
+インターフェースの値は、特定の基底になる具体的な型の値を保持する。</br>
+インターフェースの値のメソッドを呼び出すと、その基底型の同じ名前のメソッドが実行される。
+
+なので`i = &T{"Hello"}`では`("Hello", struct)`となる。
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+type I interface {
+	M()
+}
+
+type T struct {
+	S string
+}
+
+func (t *T) M() {
+	fmt.Println(t.S)
+}
+
+type F float64
+
+func (f F) M() {
+	fmt.Println(f)
+}
+
+func main() {
+	var i I
+
+	i = &T{"Hello"}
+	describe(i)
+	i.M()
+
+	i = F(math.Pi)
+	describe(i)
+	i.M()
+}
+
+func describe(i I) {
+	fmt.Printf("(%v, %T)\n", i, i)
+}
+```
+
+### Interface values with nil underlying values
+
+Goではnilをレシーバーとして呼び出されても適切に処理するメソッドを記述するのが一般的(下記のMメソッドのように)。</br>
+具体的な値がnilでないインターフェースの値は、それ自体がnilではないことに注意すること。
+
+```go
+package main
+
+import "fmt"
+
+type I interface {
+	M()
+}
+
+type T struct {
+	S string
+}
+
+func (t *T) M() {
+	if t == nil {
+		fmt.Println("<nil>")
+		return
+	}
+	fmt.Println(t.S)
+}
+
+func main() {
+	var i I
+
+	var t *T
+	i = t
+	describe(i)
+	i.M()
+
+	i = &T{"hello"}
+	describe(i)
+	i.M()
+}
+
+func describe(i I) {
+	fmt.Printf("(%v, %T)\n", i, i)
+}
+```
+
+### Nil interface values
+
+nilインターフェースの値は、値も具体的な型も保持しない。</br>
+呼び出すために必要なメソッドを示す型がインターフェースのタプル内に存在しないため、nilインターフェースのメソッドを呼び出すとランタイムエラーになる。</br>
+Printfでは`(<Nil>, <Nil>)`となる。
+
+```go
+package main
+
+import "fmt"
+
+type I interface {
+	M()
+}
+
+func main() {
+	var i I
+	describe(i)
+	i.M()
+}
+
+func describe(i I) {
+	fmt.Printf("(%v, %T)\n", i, i)
+}
+```
