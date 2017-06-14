@@ -608,6 +608,18 @@ func main() {
 
 ### Exercise: Errors
 
+なぜfloat64にキャストしないと無限ループになるのか？
+
+```txt
+fmt.Sprint(e) will call e.Error() to convert the value e to a string. If the Error() method calls fmt.Sprint(e), then the program recurses until out of memory.
+
+You can break the recursion by converting the e to a value without a String or Error method
+```
+
+要するに、</br>
+`fmt.Spring(e)`はvalue eをstringに変換するために`e.Error()`を呼ぶ。</br>
+そうなるとプログラムはOut of memoryになるまで再帰的に実行されてしまう。それを防ぐためにeをstring, error method以外の値に変換する必要がある。
+
 ```go
 package main
 
@@ -624,6 +636,11 @@ func (e ErrNegativeSqrt) Error() string {
 
 func Sqrt(x float64) (float64, error) {
 	if x < 0 {
+		// error型を返すようになっているので、ErrNegativeSqrt(x)でキャストされ、
+		// ErrNegativeSqrt型のError処理が呼ばれる。
+		// x.Error() -> e.Error()
+		// ここでe ErrNegativeSqrtなので、e.Error()が再度呼ばれ、無限ループになってしまう。
+                // 要するにfunc (e ErrNegativeSqrt) Error() stringが延々と繰り返されてしまう。
 		return 0, ErrNegativeSqrt(x)
 	}
 	z := 1.0
@@ -640,3 +657,4 @@ func main() {
 }
 ```
 
+### 
