@@ -657,4 +657,103 @@ func main() {
 }
 ```
 
+## Readers
+
+### Readers
+
+`ioパッケージ`は、データストリームを読むことを表現する`io.Readerインタフェース`を規定している。</br>
+Goの標準ライブラリには、`インタフェース、ファイル、ネットワーク接続、圧縮、暗号化、など`で多くの実装がある。
+
+io.Readerインタフェースは`Readメソッド`を持つ。
+
+```go
+func (T) Read(b []byte) (n int, err error)
+```
+
+Readは、データを与えられたバイトスライスへデータを入れ、入れたバイトのサイズとエラーの値を返す。ストリームの終端は、io.EOFのエラーで返す。
+
+下記のコードは、strings.Readerを作成し、8byte毎に読み出している。
+
+```go
+package main
+
+import (
+	"fmt"
+	"io"
+	"strings"
+)
+
+func main() {
+        // Reader作成
+	r := strings.NewReader("Hello, Reader!")
+
+	b := make([]byte, 8)
+	for {
+                // 8byteずつ格納していく
+		n, err := r.Read(b)
+		fmt.Printf("n = %v err = %v b = %v\n", n, err, b)
+		fmt.Printf("b[:n] = %q\n", b[:n]
+                // ここで終了制御
+		if err == io.EOF {
+			break
+		}
+	}
+}
+```
+
+```txt
+n = 8 err = <nil> b = [72 101 108 108 111 44 32 82]
+b[:n] = "Hello, R"
+n = 6 err = <nil> b = [101 97 100 101 114 33 32 82]
+b[:n] = "eader!"
+n = 0 err = EOF b = [101 97 100 101 114 33 32 82]
+b[:n] = ""
+```
+
+### Exercise: Readers
+
+[reader.Validate](https://github.com/golang/tour/blob/master/reader/validate.go)</br>
+[io.Reader](https://github.com/golang/go/blob/master/src/io/io.go)
+
+```go
+type Reader interface {
+	Read(p []byte) (n int, err error)
+}
+```
+
+ここのinterfaceにstruct型のMyReaderを入れている。
+
+```go
+// io.ReaderインターフェースにMyReaderを入れている。
+func Validate(r io.Reader) {
+	b := make([]byte, 1024, 2048)
+	i, o := 0, 0
+	for ; i < 1<<20 && o < 1<<20; i++ { // test 1mb
+		n, err := r.Read(b)
+...
+```
+
+ここで以前学んだ`(value, type)`になぞって`(<nil>, MyReader)`となる。</br>
+なので、`r.Read(b)`は下記のコードのReadを呼ぶことになる。
+
+```go
+package main
+
+import "golang.org/x/tour/reader"
+
+type MyReader struct{}
+
+// TODO: Add a Read([]byte) (int, error) method to MyReader.
+func (reader MyReader) Read(bs []byte) (int, error) {
+	for i := range bs {
+		bs[i] = 65
+	}
+	return len(bs), nil
+}
+
+func main() {
+	reader.Validate(MyReader{})
+}
+```
+
 ### 
