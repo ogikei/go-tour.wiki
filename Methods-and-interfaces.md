@@ -482,6 +482,8 @@ func main() {
 }
 ```
 
+## Stringers
+
 ### Stringers
 
 最もよく使われているinterfaceの1つにfmtパッケージに定義されている`Stringer`がある。
@@ -515,4 +517,126 @@ func main() {
 }
 ```
 
-## Exercise: Stringers
+### Exercise: Stringers
+
+IPAddr型の場合に.を連結させるようにする。
+
+```go
+package main
+
+import "fmt"
+
+type IPAddr [4]byte
+
+// TODO: Add a "String() string" method to IPAddr.
+func (ip IPAddr) String() string {
+	return fmt.Sprintf("%v.%v.%v.%v", ip[0], ip[1], ip[2], ip[3])
+}
+
+func main() {
+	hosts := map[string]IPAddr{
+		"loopback":  {127, 0, 0, 1},
+		"googleDNS": {8, 8, 8, 8},
+	}
+	for name, ip := range hosts {
+		fmt.Printf("%v: %v\n", name, ip)
+	}
+}
+```
+
+## Errors
+
+Goのプログラムは、エラーの状態を`error変数`で表現する。
+error型はfmt.Stringerに似た組み込みのインタフェースとなる。
+
+```go
+type error interface {
+    Error() string
+}
+```
+
+（fmt.Stringerと同様に、fmtパッケージは、`変数を文字列で出力する際にerrorインタフェースを確認`する。）
+
+よく関数は`error変数`を返し、呼び出し元はエラーが`nil`かどうかを確認することでエラーをハンドル(取り扱い)する。
+
+```go
+i, err := strconv.Atoi("42")
+// このようにエラーハンドリングする
+if err != nil {
+    fmt.Printf("couldn't convert number: %v\n", err)
+    return
+}
+fmt.Println("Converted integer:", i)
+```
+
+`nilのerrorは成功したこと`を示し、`nilではないerrorは失敗`したことを示します。
+
+### Errors
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+type MyError struct {
+	When time.Time
+	What string
+}
+
+// このメソッドでMyErrorが返すerrorのフォーマットを変更している。
+func (e *MyError) Error() string {
+	return fmt.Sprintf("at %v, %s",
+		e.When, e.What)
+}
+
+func run() error {
+	return &MyError{
+		time.Now(),
+		"it didn't work",
+	}
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Println(err)
+	}
+}
+```
+
+### Exercise: Errors
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+type ErrNegativeSqrt float64
+
+func (e ErrNegativeSqrt) Error() string {
+	return fmt.Sprintf("cannot Sqrt negative number: ", float64(e))
+}
+
+func Sqrt(x float64) (float64, error) {
+	if x < 0 {
+		return 0, ErrNegativeSqrt(x)
+	}
+	z := 1.0
+	for i := 0; i < 10; i++ {
+		z = z - (math.Pow(z, 2)-x)/(2*z)
+		fmt.Println(z)
+	}
+	return z, nil
+}
+
+func main() {
+	fmt.Println(Sqrt(2))
+	fmt.Println(Sqrt(-2))
+}
+```
+
