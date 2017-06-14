@@ -405,3 +405,52 @@ func describe(i interface{}) {
 	fmt.Printf("(%v, %T)\n", i, i)
 }
 ```
+
+## Type assertions
+
+### Type assertions
+
+型アサーションは、インターフェースの値の基になる具体的な値を利用する手段を提供する。
+
+`t := i.(T)`
+
+この文は、インターフェースの値iが具体的な型Tを保持し、基になるTの値を変数tに代入することを主張する。</br>
+iがTを保持していない場合、この文はpanicを引き起こす。
+
+インターフェースの値が特定の型を保持しているかどうかをテストするために、型アサーションは2つの値（基になる値とアサーションが成功したかどうかを報告するブール値）を返すことができる。
+
+`t, ok := i.(T)`
+
+iがTを保持していれば、tは基になる値になり、okは真(true)になる。
+下記の例で言うと、
+
+```go
+var i interface{} = "hello"
+s := i.(string)
+```
+
+ここでインターフェースは`("hello", string)`となるので、`i.(string)`でstring型を保持していることは正しいということになる。なので、結果として`(hello, true)`となる。</br>
+そうでなければ`(ゼロ値, false)`になり、panicは起きない。
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var i interface{} = "hello"
+
+	s := i.(string)
+	fmt.Println(s)
+
+	s, ok := i.(string)
+	fmt.Println(s, ok)
+
+	f, ok := i.(float64)
+	fmt.Println(f, ok)
+
+	f = i.(float64) // panic
+	fmt.Println(f)
+}
+```
+
