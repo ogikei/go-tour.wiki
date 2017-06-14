@@ -454,3 +454,65 @@ func main() {
 }
 ```
 
+### Type switches
+
+ScalaのCase文に似ている。</br>
+型switchの宣言は、型アサーションi.(T)と同じ構文を持つが、特定の型Tはキーワード`type`に置き換えられる。
+
+```go
+package main
+
+import "fmt"
+
+func do(i interface{}) {
+	switch v := i.(type) {
+	case int:
+		fmt.Printf("Twice %v is %v\n", v, v*2)
+	case string:
+		fmt.Printf("%q is %v bytes long\n", v, len(v))
+	default:
+		fmt.Printf("I don't know about type %T!\n", v)
+	}
+}
+
+func main() {
+	do(21)
+	do("hello")
+	do(true)
+}
+```
+
+### Stringers
+
+最もよく使われているinterfaceの1つにfmtパッケージに定義されている`Stringer`がある。
+
+```go
+type Stringer interface {
+    String() string
+}
+```
+
+Stringerインタフェースはstringとして表現することができる型で、fmtパッケージ(と、多くのパッケージ)では、変数を文字列で出力するためにこのインタフェースがあることを次のExerciseで確認してみる。
+
+```go
+package main
+
+import "fmt"
+
+type Person struct {
+	Name string
+	Age  int
+}
+
+func (p Person) String() string {
+	return fmt.Sprintf("%v (%v years)", p.Name, p.Age)
+}
+
+func main() {
+	a := Person{"Arthur Dent", 42}
+	z := Person{"Zaphod Beeblebrox", 9001}
+	fmt.Println(a, z)
+}
+```
+
+## Exercise: Stringers
