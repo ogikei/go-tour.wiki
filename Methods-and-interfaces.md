@@ -759,4 +759,47 @@ func main() {
 }
 ```
 
-### 
+### [Exercise] rot13Reader
+
+```go
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+)
+
+type rot13Reader struct {
+	r io.Reader
+}
+
+func (r13 rot13Reader) Read(bs []byte) (int, error) {
+	n, err := r13.r.Read(bs)
+	if err != nil {
+		return 0, fmt.Errorf("failed read!!")
+	}
+	result := CalcRot13(n, bs)
+	return len(result), err
+}
+
+func CalcRot13(n int, bs []byte) []byte {
+	fmt.Println(n)
+	for i := 0; i < n; i++ {
+		switch {
+		case (bs[i] >= byte('a') && bs[i] <= byte('m')) || (bs[i] >= byte('A') && bs[i] <= byte('M')):
+			bs[i] += 13
+		case (bs[i] >= byte('n') && bs[i] <= byte('z')) || (bs[i] >= byte('N') && bs[i] <= byte('Z')):
+			bs[i] -= 13
+		}
+	}
+	return bs
+}
+
+func main() {
+	s := strings.NewReader("Lbh penpxrq gur pbqr!")
+	r := rot13Reader{s}
+	io.Copy(os.Stdout, &r)
+}
+```
