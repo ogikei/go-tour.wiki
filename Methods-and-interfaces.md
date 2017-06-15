@@ -517,7 +517,7 @@ func main() {
 }
 ```
 
-### Exercise: Stringers
+### [Exercise] Stringers
 
 IPAddr型の場合に.を連結させるようにする。
 
@@ -606,7 +606,7 @@ func main() {
 }
 ```
 
-### Exercise: Errors
+### [Exercise] Errors
 
 なぜfloat64にキャストしないと無限ループになるのか？
 
@@ -710,7 +710,7 @@ n = 0 err = EOF b = [101 97 100 101 114 33 32 82]
 b[:n] = ""
 ```
 
-### Exercise: Readers
+### [Exercise] Readers
 
 この2つを参照。
 
