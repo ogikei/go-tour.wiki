@@ -803,3 +803,99 @@ func main() {
 	io.Copy(os.Stdout, &r)
 }
 ```
+
+## Images
+
+### Images
+
+imageパッケージは、以下のImageインタフェースを定義している。
+
+```go
+package image
+
+type Image interface {
+    ColorModel() color.Model
+    Bounds() Rectangle
+    At(x, y int) color.Color
+}
+```
+
+**Note:** Boundsメソッドの戻り値である`Rectangle`は、imageパッケージの`image.Rectangle`に定義がある。
+
+color.Colorとcolor.Modelは共にインタフェースだが、定義済みのcolor.RGBAとcolor.RGBAModelを使うことで、このインタフェースを無視できる。これらのインタフェースは、[image/colorパッケージ](https://golang.org/pkg/image/color/)で定義されている。
+
+```go
+package main
+
+import (
+	"fmt"
+	"image"
+)
+
+func main() {
+	m := image.NewRGBA(image.Rect(0, 0, 100, 100))
+	fmt.Println(m.Bounds())
+	fmt.Println(m.At(0, 0).RGBA())
+}
+```
+
+### [Exercise] Images
+
+`color.Colorインターフェース`は次のようになっている。
+
+```go
+package color
+
+type Color interface {
+        RGBA() (r, g, b, a uint32)
+}
+```
+
+なので、`color.Colorインターフェース`にはRGBAメソッドを実装している値を入れることができる。</br>
+https://golang.org/pkg/image/color/#Color
+
+なので、上記ドキュメントにある次のような構造体を用いることができる。
+
+```go
+type RGBA struct {
+        R, G, B, A uint8
+}
+
+func (c RGBA) RGBA() (r, g, b, a uint32)
+```
+
+構造体`RGBA`は`(c RGBA) RGBA()`メソッドを実装しているので、color.Colorに格納することができる。
+
+```go
+package main
+
+import (
+	"golang.org/x/tour/pic"
+	"image"
+	"image/color"
+)
+
+type Image struct {
+	Width  int
+	Height int
+}
+
+func (img Image) ColorModel() color.Model {
+        // color.Modelインターフェースは既に定義済みのcolor.RGBAModelを使用可能。
+	return color.RGBAModel
+}
+
+func (img Image) Bounds() image.Rectangle {
+	return image.Rect(0, 0, img.Width, img.Height)
+}
+
+func (img Image) At(x, y int) color.Color {
+        // 構造体RGBAはRGBA()メソッドを実装しているので、color.Colorとして返すことができる。
+	return color.RGBA{uint8(x % 256), uint8(y % 256), 255, 255}
+}
+
+func main() {
+	m := Image{1024, 256}
+	pic.ShowImage(m)
+}
+```
