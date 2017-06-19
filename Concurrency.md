@@ -288,3 +288,67 @@ func main() {
 	fmt.Println(result2)
 }
 ```
+
+## Mutex
+
+### sync.Mutex
+
+これまでチャネルがgoroutineとコミュニケーションするための素晴らしい方法であることを見てきた。
+
+しかし、コミュニケーションが必要ない場合はどうだろう？あるgoroutineが変数へのコンフリクトを避けるためだけに、一時的に変数へアクセスできるようにしたい場合はどうしたらいいだろう。
+
+このコンセプトは、`排他制御(mutual exclusion)`と呼ばれ、このデータ構造を指す一般的な名前は`mutex(ミューテックス)`と呼ばれる。
+Goの標準ライブラリは排他制御を`sync.Mutex`と次の二つのメソッドで提供する。
+
+```go
+Lock
+Unlock
+```
+
+Incメソッドにあるように`Lock`と`Unlock`で囲むことで排他制御で実行するコードを定義することができる。</br>
+ValueメソッドのようにmutexがUnlockされることを保証するために`defer`を使うこともできる。
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+// SafeCounter is safe to use concurrently.
+type SafeCounter struct {
+	v   map[string]int
+	mux sync.Mutex
+}
+
+// Inc increments the counter for the given key.
+func (c *SafeCounter) Inc(key string) {
+	c.mux.Lock()
+	// Lock so only one goroutine at a time can access the map c.v.
+	// v["somekey"] -> 1..1000
+	c.v[key]++
+	c.mux.Unlock()
+}
+
+// Value returns the current value of the counter for the given key.
+func (c *SafeCounter) Value(key string) int {
+	c.mux.Lock()
+	// Lock so only one goroutine at a time can access the map c.v.
+	defer c.mux.Unlock()
+	// rerutn -> deferの順で実行される
+	// なので、returnが実行されるまでunlockは解除しないということになる
+	return c.v[key]
+}
+
+func main() {
+	c := SafeCounter{v: make(map[string]int)}
+	for i := 0; i < 1000; i++ {
+		go c.Inc("somekey")
+	}
+
+	time.Sleep(time.Second)
+	fmt.Println(c.Value("somekey"))
+}
+```
