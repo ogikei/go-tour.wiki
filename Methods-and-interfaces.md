@@ -348,6 +348,13 @@ func describe(i I) {
 }
 ```
 
+```go
+(<nil>, *main.T)
+<nil>
+(&{hello}, *main.T)
+hello
+```
+
 ### Nil interface values
 
 nilインターフェースの値は、値も具体的な型も保持しない。</br>
