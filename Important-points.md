@@ -60,6 +60,17 @@ func (e *myError) Error() string {
 この部分ではinterface自体ではなく`値をnilかどうか判別している`ため、`myError: <nil>`が出力される。</br>
 なので、interfaceを判定する際は注意が必要である。
 
+```go
+---- err ----
+is nil: false
+Type: *main.myError
+Value: <nil>
+---- trueNil ----
+is nil: true
+Type: <nil>
+Value: <invalid reflect.Value>
+```
+
 ## メソッド内でレシーバ（this, self）がnilでないことをチェックすることに意味がある
 
 多言語の場合、例えば`person.sayHello()`を実行した際にpersonがnullの場合はExceptionが発生する。</br>
