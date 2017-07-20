@@ -405,7 +405,7 @@ func Crawl(url string, depth int, fetcher Fetcher) {
 		next := <-more
 		// moreから検索対象を1つ受け取ったのでデクリメント
 		outstanding--
-		// 引数で指定したdepthを越えた場合は
+		// 引数で指定したdepthを越えた場合は何もせずループに戻る
 		if next.depth > depth {
 			continue
 		}
