@@ -44,7 +44,7 @@ myError: <nil>
 err is NOT nil.
 ```
 
-この場合、`err is NOT nil.`が出力されそうだが、実際には`err is nil.`が出力される。</br>
+この場合、`err is nil.`が出力されそうだが、実際には`err is NOT nil.`が出力される。</br>
 なぜなら、interfaceは型情報と参照のペアなので、参照先はnilでも型情報は`*main.myError`となるためである。
 
 ```go
