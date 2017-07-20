@@ -352,3 +352,127 @@ func main() {
 	fmt.Println(c.Value("somekey"))
 }
 ```
+
+## [Exercise] Web Crawler
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+type Fetcher interface {
+	// Fetch returns the body of URL and
+	// a slice of URLs found on that page.
+	Fetch(url string) (body string, urls []string, err error)
+}
+
+// Crawl uses fetcher to recursively crawl
+// pages starting with url, to a maximum of depth.
+func Crawl(url string, depth int, fetcher Fetcher) {
+	//
+	type moreUrls struct {
+		depth int
+		urls  []string
+	}
+	// チャネルにする
+	more := make(chan moreUrls)
+
+	// 並列で実行することになる関数
+	// 引数で受けとたurlのurlsをmoreUrlsに入れ、更にdepthを+1して返す
+	getPage := func(url string, depth int) {
+		body, urls, err := fetcher.Fetch(url)
+		if err != nil {
+			fmt.Println(err)
+		} else {
+			fmt.Printf("found: %d %s %q\n", depth, url, body)
+		}
+		more <- moreUrls{depth + 1, urls}
+	}
+
+	// 未処理のスレッドを記録しておく変数
+	// 下のgetPageでmoreに検索対象を追加しているのでここでは1となる
+	outstanding := 1
+	// 最初はdepth0から並列で実行する
+	go getPage(url, 0)
+
+	// urlに対して既に訪れたかどうかを記録するmap
+	visited := map[string]bool{url: true}
+
+	// 検索対象がなくなったら処理を終える
+	for outstanding > 0 {
+		next := <-more
+		// moreから検索対象を1つ受け取ったのでデクリメント
+		outstanding--
+		// 引数で指定したdepthを越えた場合は
+		if next.depth > depth {
+			continue
+		}
+		// 階層単位で並列化している
+		for _, url := range next.urls {
+			// 既に訪れたページだったらスルーする
+			if _, seen := visited[url]; seen {
+				continue
+			}
+			visited[url] = true
+			// moreに新たな検索対象が入れられたのでインクリメント
+			outstanding++
+			go getPage(url, next.depth)
+		}
+	}
+}
+
+func main() {
+	Crawl("http://golang.org/", 4, fetcher)
+}
+
+// fakeFetcher is Fetcher that returns canned results.
+type fakeFetcher map[string]*fakeResult
+
+type fakeResult struct {
+	body string
+	urls []string
+}
+
+func (f fakeFetcher) Fetch(url string) (string, []string, error) {
+	if res, ok := f[url]; ok {
+		return res.body, res.urls, nil
+	}
+	return "", nil, fmt.Errorf("not found: %s", url)
+}
+
+// fetcher is a populated fakeFetcher.
+var fetcher = fakeFetcher{
+	"http://golang.org/": &fakeResult{
+		"The Go Programming Language",
+		[]string{
+			"http://golang.org/pkg/",
+			"http://golang.org/cmd/",
+		},
+	},
+	"http://golang.org/pkg/": &fakeResult{
+		"Packages",
+		[]string{
+			"http://golang.org/",
+			"http://golang.org/cmd/",
+			"http://golang.org/pkg/fmt/",
+			"http://golang.org/pkg/os/",
+		},
+	},
+	"http://golang.org/pkg/fmt/": &fakeResult{
+		"Package fmt",
+		[]string{
+			"http://golang.org/",
+			"http://golang.org/pkg/",
+		},
+	},
+	"http://golang.org/pkg/os/": &fakeResult{
+		"Package os",
+		[]string{
+			"http://golang.org/",
+			"http://golang.org/pkg/",
+		},
+	},
+}
+```
